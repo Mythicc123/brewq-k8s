@@ -3,7 +3,10 @@ kind: Pod
 metadata:
   name: brewq-test
   labels:
-    {{- include "brewq.labels" . | nindent 4 }}
+    # Not the app's name: the HPA stops working if it selects a pod with no CPU request.
+    app.kubernetes.io/name: brewq-test
+    app.kubernetes.io/instance: brewq
+    app.kubernetes.io/part-of: brewq
   annotations:
     helm.sh/hook: test
     helm.sh/hook-delete-policy: before-hook-creation
