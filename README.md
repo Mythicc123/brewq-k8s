@@ -97,6 +97,8 @@ The hostnames resolve to loopback. Every HTTPRoute attaches to
   during bursts and avoids quota throttling. It can compete for CPU under
   contention. The HPA needs metrics-server to read pod CPU use. In this local
   cluster, metrics-server skips verification of kubelet serving certificates.
+- **Merging.** Argo CD deploys whatever reaches `main`, so `main` only accepts
+  pull requests whose `lint` and `kind-e2e` checks pass.
 - **Order state.** Each pod stores its own queue in memory. A request that lands
   on another pod may miss an order, and deleting a pod discards its queue.
 

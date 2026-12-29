@@ -108,6 +108,12 @@ test:
 
 lint:
 	helm lint $(CHART) --strict --kube-version 1.37.0
+	@# The HPA, Service and PDB select pods by this label, so the test pod must not carry it.
+	@set -e -o pipefail; \
+	pod=$$(helm template brewq $(CHART) --show-only templates/tests/smoke.yaml); \
+	if grep -qE '^ +app\.kubernetes\.io/name: brewq$$' <<< "$$pod"; then \
+		echo 'The smoke test pod must not match the app selector' >&2; exit 1; \
+	fi
 	@set -e -o pipefail; for values in default autoscaling.enabled=false httpRoute.enabled=false \
 		'chaos.errorRate=0.3,chaos.latencyMs=400,chaos.leakMbPerMin=40,chaos.crashOnStart=true' \
 		'chaos.errorRate=0,chaos.latencyMs=0,chaos.leakMbPerMin=0,chaos.crashOnStart=false'; do \
